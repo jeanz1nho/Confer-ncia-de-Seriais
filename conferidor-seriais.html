@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conferência de Seriais by: Jean</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f7f9;
+      --panel: #ffffff;
+      --text: #172026;
+      --muted: #5b6770;
+      --line: #d8e0e6;
+      --accent: #0b7285;
+      --accent-strong: #075866;
+      --danger: #b42318;
+      --danger-bg: #fff0ed;
+      --ok: #16784f;
+      --ok-bg: #edf9f3;
+      --warn: #8a5a00;
+      --warn-bg: #fff7df;
+      --shadow: 0 12px 32px rgba(23, 32, 38, .10);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    h1 {
+      margin: 0 0 6px;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(320px, .9fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .scanner {
+      padding: 18px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .operator-row {
+      margin-bottom: 14px;
+    }
+
+    .scan-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 54px;
+      border: 2px solid var(--line);
+      border-radius: 7px;
+      padding: 0 14px;
+      font-size: 22px;
+      outline: none;
+      background: #fff;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(11, 114, 133, .14);
+    }
+
+    button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 7px;
+      padding: 0 14px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: var(--accent-strong);
+    }
+
+    button.secondary {
+      background: #e7edf1;
+      color: var(--text);
+    }
+
+    button.secondary:hover {
+      background: #d9e2e8;
+    }
+
+    button.danger {
+      background: var(--danger);
+    }
+
+    button.danger:hover {
+      background: #8f1d14;
+    }
+
+    .status {
+      min-height: 96px;
+      margin-top: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .status.duplicate {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #ffc4ba;
+    }
+
+    .status.empty {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border-color: #f1d88c;
+    }
+
+    .status-title {
+      margin: 0 0 5px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .status-detail {
+      margin: 0;
+      color: inherit;
+      opacity: .88;
+    }
+
+    .beep {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      flex: 0 0 auto;
+      background: currentColor;
+      opacity: .18;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fbfdfe;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .table-panel {
+      overflow: hidden;
+    }
+
+    .table-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .table-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .table-wrap {
+      max-height: 460px;
+      overflow: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th,
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      background: #f7fafc;
+      z-index: 1;
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    td.serial {
+      font-family: Consolas, "Courier New", monospace;
+      overflow-wrap: anywhere;
+    }
+
+    tr.duplicate-row {
+      background: var(--danger-bg);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      border-radius: 999px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag.ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+
+    .tag.dup {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .empty-list {
+      padding: 34px 16px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 840px) {
+      .topbar,
+      .layout,
+      .scan-row {
+        display: block;
+      }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr;
+      }
+
+      .scan-row button {
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>Conferência de Seriais by: Jean</h1>
+        <p class="subtitle">Bipe ou digite um serial e pressione Enter para verificar repetidos na hora.</p>
+      </div>
+    </div>
+
+    <div class="layout">
+      <section class="panel scanner" aria-label="Leitor de serial">
+        <div class="operator-row">
+          <label for="operatorInput">Operador</label>
+          <input id="operatorInput" autocomplete="off" placeholder="Nome do operador" inputmode="text">
+        </div>
+
+        <label for="serialInput">Serial</label>
+        <div class="scan-row">
+          <input id="serialInput" autocomplete="off" autofocus placeholder="Bipe aqui..." inputmode="text">
+          <button id="addButton" type="button">Adicionar</button>
+        </div>
+
+        <div id="status" class="status empty" role="status" aria-live="polite">
+          <div>
+            <p class="status-title">Pronto para bipar</p>
+            <p class="status-detail">O sistema vai avisar quando encontrar um serial já lido.</p>
+          </div>
+          <div class="beep" aria-hidden="true"></div>
+        </div>
+
+        <div class="stats" aria-label="Resumo">
+          <div class="stat">
+            <strong id="totalCount">0</strong>
+            <span>Total de leituras</span>
+          </div>
+          <div class="stat">
+            <strong id="uniqueCount">0</strong>
+            <span>Seriais únicos</span>
+          </div>
+          <div class="stat">
+            <strong id="duplicateCount">0</strong>
+            <span>Repetidos</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button id="exportButton" type="button" class="secondary">Exportar CSV</button>
+          <button id="exportTxtButton" type="button" class="secondary">Exportar TXT</button>
+          <button id="clearButton" type="button" class="danger">Limpar tudo</button>
+        </div>
+      </section>
+
+      <section class="panel table-panel" aria-label="Lista de leituras">
+        <div class="table-head">
+          <h2>Leituras</h2>
+          <button id="focusButton" type="button" class="secondary">Voltar ao bipador</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Serial</th>
+                <th>Status</th>
+                <th>Operador</th>
+                <th>Hora</th>
+              </tr>
+            </thead>
+            <tbody id="serialTable"></tbody>
+          </table>
+          <div id="emptyList" class="empty-list">Nenhum serial lido ainda.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const operatorInput = document.getElementById("operatorInput");
+    const serialInput = document.getElementById("serialInput");
+    const addButton = document.getElementById("addButton");
+    const statusBox = document.getElementById("status");
+    const totalCount = document.getElementById("totalCount");
+    const uniqueCount = document.getElementById("uniqueCount");
+    const duplicateCount = document.getElementById("duplicateCount");
+    const serialTable = document.getElementById("serialTable");
+    const emptyList = document.getElementById("emptyList");
+    const exportButton = document.getElementById("exportButton");
+    const exportTxtButton = document.getElementById("exportTxtButton");
+    const clearButton = document.getElementById("clearButton");
+    const focusButton = document.getElementById("focusButton");
+
+    const scans = [];
+    const seen = new Map();
+    let scanTimer;
+
+    function normalizeSerial(value) {
+      return value.trim().toUpperCase();
+    }
+
+    function beep(frequency, duration) {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+
+      const context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.frequency.value = frequency;
+      oscillator.type = "sine";
+      gain.gain.value = 0.08;
+
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+      oscillator.start();
+      oscillator.stop(context.currentTime + duration);
+    }
+
+    function setStatus(type, title, detail) {
+      statusBox.className = `status ${type}`;
+      statusBox.querySelector(".status-title").textContent = title;
+      statusBox.querySelector(".status-detail").textContent = detail;
+    }
+
+    function render() {
+      serialTable.innerHTML = "";
+      emptyList.hidden = scans.length > 0;
+
+      scans.forEach((scan, index) => {
+        const row = document.createElement("tr");
+        if (scan.duplicate) row.className = "duplicate-row";
+
+        const numberCell = document.createElement("td");
+        numberCell.textContent = String(index + 1);
+
+        const serialCell = document.createElement("td");
+        serialCell.className = "serial";
+        serialCell.textContent = scan.serial;
+
+        const statusCell = document.createElement("td");
+        const tag = document.createElement("span");
+        tag.className = scan.duplicate ? "tag dup" : "tag ok";
+        tag.textContent = scan.duplicate ? "Repetido" : "Novo";
+        statusCell.appendChild(tag);
+
+        const operatorCell = document.createElement("td");
+        operatorCell.textContent = scan.operator;
+
+        const timeCell = document.createElement("td");
+        timeCell.textContent = scan.time;
+
+        row.append(numberCell, serialCell, statusCell, operatorCell, timeCell);
+        serialTable.prepend(row);
+      });
+
+      const duplicateTotal = scans.filter((scan) => scan.duplicate).length;
+      totalCount.textContent = String(scans.length);
+      uniqueCount.textContent = String(seen.size);
+      duplicateCount.textContent = String(duplicateTotal);
+    }
+
+    function addSerial() {
+      window.clearTimeout(scanTimer);
+      const serial = normalizeSerial(serialInput.value);
+      serialInput.value = "";
+      serialInput.focus();
+
+      if (!serial) {
+        setStatus("empty", "Campo vazio", "Bipe ou digite um serial antes de adicionar.");
+        return;
+      }
+
+      const previousCount = seen.get(serial) || 0;
+      const duplicate = previousCount > 0;
+      seen.set(serial, previousCount + 1);
+      const operator = operatorInput.value.trim() || "Sem operador";
+
+      const now = new Date();
+      scans.push({
+        serial,
+        duplicate,
+        operator,
+        time: now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })
+      });
+
+      if (duplicate) {
+        setStatus("duplicate", "Serial repetido", `${serial} já foi lido ${previousCount} vez(es).`);
+        beep(220, 0.22);
+        setTimeout(() => beep(180, 0.24), 120);
+      } else {
+        setStatus("", "Serial novo", `${serial} registrado com sucesso.`);
+        beep(660, 0.12);
+      }
+
+      render();
+    }
+
+    function exportCsv() {
+      if (!scans.length) {
+        setStatus("empty", "Nada para exportar", "Adicione pelo menos um serial antes de exportar.");
+        serialInput.focus();
+        return;
+      }
+
+      const rows = [["Numero", "Serial", "Status", "Operador", "Hora"]];
+      scans.forEach((scan, index) => {
+        rows.push([index + 1, scan.serial, scan.duplicate ? "Repetido" : "Novo", scan.operator, scan.time]);
+      });
+
+      const csv = rows
+        .map((row) => row.map((cell) => `"${String(cell).replaceAll('"', '""')}"`).join(","))
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "conferencia-seriais.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+      serialInput.focus();
+    }
+
+    function exportTxt() {
+      if (!scans.length) {
+        setStatus("empty", "Nada para exportar", "Adicione pelo menos um serial antes de exportar.");
+        serialInput.focus();
+        return;
+      }
+
+      const lines = scans.map((scan, index) => {
+        const status = scan.duplicate ? "Repetido" : "Novo";
+        return `${index + 1}. ${scan.serial} - ${status} - ${scan.operator} - ${scan.time}`;
+      });
+      const text = lines.join("\n");
+      const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "conferencia-seriais.txt";
+      link.click();
+      URL.revokeObjectURL(url);
+      serialInput.focus();
+    }
+
+    function clearAll() {
+      if (!scans.length) {
+        serialInput.focus();
+        return;
+      }
+
+      const confirmed = window.confirm("Apagar todas as leituras?");
+      if (!confirmed) {
+        serialInput.focus();
+        return;
+      }
+
+      scans.length = 0;
+      seen.clear();
+      setStatus("empty", "Pronto para bipar", "O sistema vai avisar quando encontrar um serial já lido.");
+      render();
+      serialInput.focus();
+    }
+
+    serialInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") addSerial();
+    });
+
+    serialInput.addEventListener("input", () => {
+      window.clearTimeout(scanTimer);
+      scanTimer = window.setTimeout(() => {
+        if (normalizeSerial(serialInput.value)) addSerial();
+      }, 250);
+    });
+
+    addButton.addEventListener("click", addSerial);
+    exportButton.addEventListener("click", exportCsv);
+    exportTxtButton.addEventListener("click", exportTxt);
+    clearButton.addEventListener("click", clearAll);
+    focusButton.addEventListener("click", () => serialInput.focus());
+
+    render();
+  </script>
+</body>
+</html>
